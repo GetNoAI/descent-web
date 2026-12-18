@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#110d12">
+<meta name="description" content="Descend the seven layers. Carry your light down. Carry it back.">
+<title>Descent</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%231a1011' d='M0 0H64V64H0z'/%3E%3Cpath fill='%23f8d399' d='M32 3L56 32L32 61L8 32Z'/%3E%3Cpath fill='%23321418' d='M32 10L50 32L32 54L14 32Z'/%3E%3Cpath fill='%23ffcb71' d='M32 16C39 29 45 39 32 44C19 40 25 29 32 16'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gilt:#ecc589;--paper:#ffeace;background:#0d0a10;color:var(--paper);font:16px/1.45 Georgia,serif}
+html,body,#stage{width:100%;height:100%;margin:0;overflow:hidden}
+body{overscroll-behavior:none}
+#stage{position:relative;display:grid;place-items:center;isolation:isolate;background:#0d0a10}
+#game{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;outline:0}
+#veil,#turn{position:absolute;inset:0;display:grid;justify-items:center;align-content:end;background:linear-gradient(180deg,#10091312 20%,#12091339 48%,#10090fef 90%),url("descent.png") center 6%/cover}
+#veil{padding:0 6vw max(env(safe-area-inset-bottom),7vh);transition:opacity .42s ease}
+#veil.gone{opacity:0;pointer-events:none}
+#veil[hidden],#turn[hidden],[hidden]{display:none!important}
+#plate{width:min(430px,78vw);text-align:center;text-shadow:0 2px 6px #000}
+#seal{width:clamp(36px,7vh,68px);color:var(--gilt);filter:drop-shadow(0 1px 5px #210c0c)}
+#ember{animation:light 1.8s ease-in-out infinite alternate;transform-origin:center}
+@keyframes light{to{opacity:.68;transform:scale(.88) translateY(2px)}}
+#track{height:5px;border:1px solid #cca36690;background:#150c0b;margin:14px 0;position:relative}
+#track:before,#track:after{content:"";width:7px;height:7px;position:absolute;top:-2px;transform:rotate(45deg);background:var(--gilt)}
+#track:before{left:-4px}#track:after{right:-4px}
+#progress{width:0;height:100%;background:#ffcb78;box-shadow:0 0 9px #ffa34c;transition:width .18s linear}
+#status{margin:0 0 4px;letter-spacing:.055em;font-size:clamp(18px,2.7vh,24px)}
+#number{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.13em;color:var(--gilt)}
+#detail{font:15px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
+button{color:inherit;border:1px solid #bf9662aa;border-radius:4px;padding:.62em 1em;background:#251817e8;cursor:pointer;font:inherit}
+button:hover,button:focus-visible{background:#52301e;outline:2px solid #f3cb8b;outline-offset:3px}
+#tools{display:flex;justify-content:center;gap:12px;margin:17px auto 0}
+#tools button{font:600 14px/1.2 system-ui,sans-serif;min-height:44px}
+#controls{margin:auto;position:relative;width:min(470px,90vw);border:1px solid #b88d50;background:#201619;color:var(--paper);padding:clamp(16px,4vw,36px);max-height:90vh}
+#controls::backdrop{background:#060406b8}
+#controls h2{color:var(--gilt);font-weight:normal;font-size:1.55rem;margin:0 0 16px}
+dl{display:grid;grid-template-columns:1fr auto;gap:9px 20px;font:15px/1.4 system-ui,sans-serif}
+dt{color:#d9bab2}dd{margin:0;text-align:right;font-weight:600}
+#controls button{width:100%;margin-top:8px}
+#turn{display:none;background:#140e12;align-content:center;padding:7vw;text-align:center}
+#turn strong{font-size:30px;font-weight:normal;color:var(--gilt)}
+#game:focus-visible{outline:none}
+@media (orientation:portrait) and (pointer:coarse){#turn{display:grid}}
+@media(max-height:500px){#seal{display:none}#tools{margin-top:8px}#track{margin:7px 0}#veil{padding-bottom:max(env(safe-area-inset-bottom),4vh)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+<canvas id="game" tabindex="0" aria-label="Descent game" aria-describedby="hint"></canvas>
+<p id="hint" hidden>Move with WASD, look with the mouse, use E to interact and Tab for the menu. F1 shows the controls.</p>
+<section id="veil">
+  <div id="plate">
+    <svg id="seal" viewBox="0 0 68 78" aria-hidden="true">
+      <g fill="#251518" stroke="currentColor" stroke-width="1.5"><path d="M34 1 66 39 34 77 2 39Z"/><path d="M34 8 60 39 34 70 8 39Z"/><path d="M17 39h5m24 0h5M26 51h16m-13 5h10"/></g>
+      <path id="ember" fill="#ffce7e" d="M33 19c4 11 14 17 9 25-2 3-5 5-8 5-14-1-12-15-6-20 1 5 2 6 3 6-1-6 4-10 2-16Z"/>
+      <path fill="#fff1ce" d="M34 34c4 6 6 11 0 14-7-2-2-10 0-14Z"/>
+    </svg>
+    <p id="status" role="status">Lighting the lantern</p>
+    <div id="track" role="progressbar" aria-label="Loading Descent" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div id="progress"></div></div>
+    <div id="number">0%</div>
+    <p id="detail" hidden></p>
+    <div id="tools">
+      <button id="help">Controls</button>
+      <button id="screen">Full screen</button>
+      <button id="retry" hidden>Try again</button>
+    </div>
+    <noscript>Enable JavaScript to play Descent.</noscript>
+  </div>
+</section>
+<section id="turn"><strong>Turn your device</strong><p>Descent plays in landscape.</p></section>
+<dialog id="controls">
+  <h2>Controls</h2>
+  <dl>
+    <dt>Move / run</dt><dd>WASD / Shift</dd>
+    <dt>Look</dt><dd>Mouse</dd>
+    <dt>Attack / block</dt><dd>Left / right click</dd>
+    <dt>Heavy attack</dt><dd>F</dd>
+    <dt>Jump / dodge</dt><dd>Space / C</dd>
+    <dt>Interact</dt><dd>E</dd>
+    <dt>Use / cycle provisions</dt><dd>Q / R</dd>
+    <dt>Lantern / swap weapon</dt><dd>L / X</dd>
+    <dt>Spells</dt><dd>1–6</dd>
+    <dt>Menu / controls</dt><dd>Tab / F1</dd>
+    <dt>Full screen</dt><dd>Alt + Enter</dd>
+  </dl>
+  <p>Click inside the game to capture the mouse. Escape releases it. Progress saves in this browser.</p>
+  <form method="dialog"><button>Return</button></form>
+</dialog>
+</main>
+<script id="build" type="application/json">{"urls":{"dataUrl":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb","frameworkUrl":"Build/5c504b8881873c7ef7266a668ab388f3.framework.js.unityweb","codeUrl":"Build/7966ae9f7bf7cc1df1a9f4975ab6eb18.wasm.unityweb"},"split":{"Build/8976879d8d8152e86feb0a0247825627.data.unityweb":{"bytes":270809069,"pieces":[{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.000-8cb9c35b42b2.bin","bytes":20971520,"sha256":"8cb9c35b42b26b36b1b1fe54d80bfb87939e9bb49b3095aded01324ecf5f7fcf"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.001-7e3cd037c7d0.bin","bytes":20971520,"sha256":"7e3cd037c7d04155812edce95c645db9a63fa4c64b24e9d3a7cf87de9be89cd8"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.002-fde577d6ae95.bin","bytes":20971520,"sha256":"fde577d6ae955628cc341a6b0f136e6cf91664c6ec0ad01fc926fc337f4cf14d"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.003-09739ac8dc09.bin","bytes":20971520,"sha256":"09739ac8dc094b600ed684f24d66ae54d50e400b9f8cd1bd0a04123f3e7294b1"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.004-201e9e702855.bin","bytes":20971520,"sha256":"201e9e702855df10bfb3731a1c456cf276744a2f76f206d01f9831ca4131ad80"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.005-145202db6355.bin","bytes":20971520,"sha256":"145202db63550251ad172a918e8f4aa95a664bcd3a84a98ec8c053cf6217ad6b"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.006-3070f6182a6c.bin","bytes":20971520,"sha256":"3070f6182a6c7b56f43bca256b8f94a50cb969ee64672cc9ff108126d4ae0345"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.007-b46850366179.bin","bytes":20971520,"sha256":"b46850366179044eb59053001d399323232b40bbca6822beb7260424e5828679"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.008-b1f9d66fc4ac.bin","bytes":20971520,"sha256":"b1f9d66fc4ace10343af759efe1075aec617f814ef2a45875b2f127e9c72e929"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.009-18087e07ad24.bin","bytes":20971520,"sha256":"18087e07ad24687f1499d0eb4e7aa9e625b97bb27b891880c3e562dcca766e00"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.010-536e0a10b5eb.bin","bytes":20971520,"sha256":"536e0a10b5ebbb77da95f2eabf71531e5453a2849455116a3a521ea0f20d1c1e"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.011-65b6252cf944.bin","bytes":20971520,"sha256":"65b6252cf944e922f299445e45a068e51c1d678da03237dbde589f9959954989"},{"path":"Build/8976879d8d8152e86feb0a0247825627.data.unityweb.012-9f0d93a894e9.bin","bytes":19150829,"sha256":"9f0d93a894e90bc78e7d243e4988ac0ba9791ca6ede98ec7c5136dac41ef664e"}]}}}</script>
+<script src="Build/96e4808b7aaf59b64ffa2f438591289b.loader.js"></script>
+<script src="launch-7f475797db1c.js"></script>
+</body>
+</html>
